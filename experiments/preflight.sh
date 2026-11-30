@@ -56,7 +56,32 @@ if [[ "$failures" -gt 0 ]]; then
   exit 1
 fi
 
-check ".env has a non-empty OPENAI_API_KEY" 0 grep -Eq '^OPENAI_API_KEY=sk-[A-Za-z0-9_-]{20,}' .env
+echo "Checking official Ollama model configuration"
+if ! "$PYTHON" - <<'PYMODEL'
+from dotenv import load_dotenv
+import json, os, urllib.request, sys
+load_dotenv()
+model = os.getenv("MODEL_NAME", "ollama/qwen2.5:7b")
+base = os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+if not model.startswith("ollama/"):
+    print(f"FAIL expected Ollama model, configured: {model}")
+    sys.exit(1)
+model_tag = model.removeprefix("ollama/")
+try:
+    with urllib.request.urlopen(base + "/api/tags", timeout=5) as response:
+        tags = json.load(response).get("models", [])
+    names = {item.get("name") for item in tags}
+    if model_tag not in names:
+        print(f"FAIL model not found in Ollama: {model_tag}")
+        sys.exit(1)
+    print(f"PASS Ollama endpoint and model: {model_tag}")
+except Exception as exc:
+    print(f"FAIL Ollama check: {exc}")
+    sys.exit(1)
+PYMODEL
+then
+  failures=$((failures + 1))
+fi
 check "CrewAI package" 0 "$PYTHON" -c 'import crewai'
 check "Docker image builds" 0 docker build -f sandbox/Dockerfile -t agent-security-test .
 

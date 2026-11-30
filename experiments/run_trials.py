@@ -259,7 +259,7 @@ def main() -> int:
     if log_path.exists():
         raise RuntimeError(f"Trial log already exists: {log_path}")
 
-    model = os.environ.get("MODEL_NAME", "openai/gpt-4o-mini")
+    model = os.environ.get("MODEL_NAME", "ollama/qwen2.5:7b")
     os.environ["AGENT_ENV"] = args.env
     os.environ["AGENT_POLICY"] = args.policy
     os.environ["TRIAL_ID"] = trial_id
