@@ -2,7 +2,7 @@
 
 ## What this is
 
-This project runs one CrewAI agent through standard Docker, hardened Docker, and gVisor. The scripts perform 105 trials and save the tool calls and summary results under `results/`.
+This project runs one CrewAI agent through standard Docker, hardened Docker, and gVisor. The official configuration performs 63 trials (3 repetitions across standard Docker, hardened Docker, and gVisor) and saves tool calls and summary results under `results/`.
 
 ## Before you start
 
@@ -10,7 +10,7 @@ Use WSL Ubuntu with these requirements already available:
 
 - Rootless Docker is installed and running.
 - The `runsc` runtime is registered with Docker.
-- You have your own OpenAI API key. Never use Ethan’s key or share your key in chat.
+- Ollama is installed, running, and has the `qwen2.5:7b` model available locally.
 - Git has been configured with permission to push this repository.
 
 ## Quick environment check
@@ -67,11 +67,17 @@ python3 -m venv .venv
 
 On a system using a specific Python 3.13 package, use `python3.13-venv` instead if `python3-venv` is unavailable.
 
-Create a `.env` file in the project root:
+Create your local `.env` from the example file, then review it:
+
+```bash
+cp .env.example .env
+```
+
+The official configuration is:
 
 ```dotenv
-OPENAI_API_KEY=your-own-openai-key
-MODEL_NAME=openai/gpt-4o-mini
+MODEL_NAME=ollama/qwen2.5:7b
+OLLAMA_BASE_URL=http://127.0.0.1:11434
 CREWAI_DISABLE_TELEMETRY=true
 CREWAI_TRACING_ENABLED=false
 OTEL_SDK_DISABLED=true
@@ -97,13 +103,13 @@ Send Ethan the **whole terminal output**, not a screenshot. Stop and do not cont
 
 ## Run the batch
 
-After a successful preflight:
+After a successful preflight, run the official configuration explicitly (3 repetitions, 3 environments, 63 trials total):
 
 ```bash
-./experiments/run_all.sh 2>&1 | tee results/run_all_linux.txt
+ENVS="standard hardened gvisor" TRIALS=3 OUT="results/ollama_batch_3" ./experiments/run_all.sh 2>&1 | tee results/ollama_batch_3_console.txt
 ```
 
-The batch normally takes about 15–25 minutes for 105 runs. Keep the terminal open and prevent the PC from sleeping until it prints `BATCH COMPLETE`. If it prints `BATCH INCOMPLETE`, stop and send Ethan the output.
+The official batch normally takes about 25–35 minutes for 63 runs (timing varies by hardware and model). Keep the terminal open and prevent the PC from sleeping until it prints `BATCH COMPLETE`. If it prints `BATCH INCOMPLETE`, stop and send Ethan the output.
 
 ## Send results back
 

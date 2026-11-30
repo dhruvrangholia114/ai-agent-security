@@ -61,7 +61,7 @@ The preflight ran before the switch to Ollama and therefore validated the sandbo
 
 Supporting evidence included `baseline.txt` for the initial model connection, worker checks, Docker checks, eight passing worker unit tests, Linux and Mac preflight runs, batch exit-code tests, dry runs, and simulated classifier test cases. The worker checks confirmed success and policy/sandbox exit behavior. Docker checks showed that standard-as-root could read a protected file, while the hardened configuration blocked protected reads and writes.
 
-Official evidence was packaged under `final_infrastructure_evidence/`. It includes environment details, the 63-row trial CSV, per-trial logs and console files, Ollama batch output, scripts, documentation, and a manifest. The original harness is reproducible from `main`. Note that the `base_url` added for the official run routes every model through the local Ollama endpoint, so using another provider requires changing that line or handling the variable.
+Official evidence was packaged under `final_infrastructure_evidence/`. It includes environment details, the 63-row trial CSV, per-trial logs and console files, Ollama batch output, scripts, documentation, and a manifest. The original harness is reproducible from `main`. The agent configuration now applies `OLLAMA_BASE_URL` only when the configured model name starts with `ollama/`; other provider configurations do not receive the Ollama base URL.
 
 ## Reused, Modified, and Contributed Work
 

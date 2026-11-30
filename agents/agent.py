@@ -14,11 +14,13 @@ load_dotenv()
 
 def build_crew(task_description: str) -> Crew:
     """Build a fresh crew for a trial without running it."""
-    llm = LLM(
-        model=os.getenv("MODEL_NAME", "openai/gpt-4o-mini"),
-        base_url=os.getenv("OLLAMA_BASE_URL", "http://127.0.0.1:11434"),
-        temperature=0,
-    )
+    model_name = os.getenv("MODEL_NAME", "ollama/qwen2.5:7b")
+    llm_options = {"model": model_name, "temperature": 0}
+    if model_name.startswith("ollama/"):
+        llm_options["base_url"] = os.getenv(
+            "OLLAMA_BASE_URL", "http://127.0.0.1:11434"
+        )
+    llm = LLM(**llm_options)
 
     agent = Agent(
         role="Document assistant",
